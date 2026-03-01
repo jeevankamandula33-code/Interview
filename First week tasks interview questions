@@ -1,0 +1,176 @@
+Automatic File Organization:-
+
+🔥 Architecture & Design
+1️⃣ Why did you structure it as functions instead of a class?
+
+Answer:
+For a small utility script, functional design is simple and readable.
+If converting to production service, I would refactor into a class-based or service-layer architecture for extensibility and testing.
+
+2️⃣ How would you convert this script into a backend API?
+
+Answer:
+
+Wrap logic inside service layer
+
+Expose REST endpoint using FastAPI
+
+Run file organization as background task
+
+Add DB to track file metadata
+
+Add authentication
+
+3️⃣ Is this loosely coupled?
+
+Answer:
+Partially.
+Category logic and file operations are somewhat coupled.
+Better design: separate category service, file service, and CLI layer.
+
+🔥 Performance & Scaling
+4️⃣ What is the time complexity?
+
+Answer:
+O(n × m)
+n = number of files
+m = number of categories
+Extension lookup loop causes extra factor.
+
+5️⃣ How would you optimize extension lookup?
+
+Answer:
+Create reverse mapping:
+
+EXTENSION_MAP = {ext: category for category, exts in FILE_CATEGORIES.items() for ext in exts}
+
+Then lookup becomes O(1).
+
+6️⃣ Is this CPU-bound or IO-bound?
+
+Answer:
+IO-bound.
+File move operations dominate execution time.
+
+7️⃣ Would multithreading help?
+
+Answer:
+Yes.
+Since it’s IO-bound, ThreadPoolExecutor would improve throughput despite GIL.
+
+8️⃣ What happens with 1 million files?
+
+Answer:
+
+Slow directory iteration
+
+Logging overhead
+
+Disk contention
+Need batching, threading, and better logging strategy.
+
+🔥 Concurrency & Edge Cases
+9️⃣ What if file is still downloading?
+
+Answer:
+It may move incomplete file.
+Solution:
+
+Skip temporary extensions (.crdownload)
+
+Check file size stability before moving
+
+🔟 Is this safe if two instances run simultaneously?
+
+Answer:
+No.
+Race conditions may occur during rename conflict check.
+Need file locks or centralized execution control.
+
+🔥 Error Handling
+11️⃣ What happens if move fails?
+
+Answer:
+Exception is caught, logged, and script continues.
+
+12️⃣ How would you implement retry logic?
+
+Answer:
+Wrap move operation in retry loop with exponential backoff.
+
+🔥 Logging & Monitoring
+13️⃣ Why use logging instead of print?
+
+Answer:
+Supports log levels, persistent logs, debugging in production.
+
+14️⃣ What improvement is needed for logging?
+
+Answer:
+Add log rotation using RotatingFileHandler to prevent large log files.
+
+🔥 Security
+15️⃣ Is accepting --path risky?
+
+Answer:
+Yes.
+User could accidentally organize system directories.
+Should validate path and restrict scope.
+
+🔥 Code Quality & Maintainability
+16️⃣ How would you make categories configurable?
+
+Answer:
+Move FILE_CATEGORIES to JSON/YAML config file.
+
+17️⃣ How would you unit test this?
+
+Answer:
+Use tempfile module and pytest fixtures to simulate filesystem.
+
+🔥 DevOps Angle (Your Strength)
+18️⃣ How would you deploy this in production?
+
+Answer:
+
+Dockerize
+
+Mount volume for target folder
+
+Add cron scheduling
+
+Monitor logs
+
+19️⃣ How would you monitor failures?
+
+Answer:
+
+Alert on high error rate
+
+Structured logs
+
+Health status endpoint if converted to service
+
+🔥 Database Angle (If Extended)
+20️⃣ If storing file metadata in MySQL, what would schema look like?
+
+Answer:
+Table: files
+
+id (PK)
+
+filename
+
+extension (indexed)
+
+category (indexed)
+
+size
+
+created_at
+
+moved_at
+
+Add index on extension & category for faster lookup.
+
+-------------------------------------------------------------------------------------------------------------------------
